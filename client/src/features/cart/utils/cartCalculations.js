@@ -59,10 +59,11 @@ export const calculateCartSummary = (products, couponCode = "") => {
     : 0
 
   const coupon = CART_COUPONS[couponCode]
-  const discount =
-    coupon && isCouponEligible(coupon, subtotal)
-      ? Math.round(subtotal * coupon.discountRate)
-      : 0
+  const appliedCoupon =
+    coupon && isCouponEligible(coupon, subtotal) ? coupon : null
+  const discount = appliedCoupon
+    ? Math.round(subtotal * appliedCoupon.discountRate)
+    : 0
   const normalizedDiscount = Math.min(discount, subtotal)
   const shipping =
     subtotal > 0 && subtotal < CART_BUSINESS_RULES.freeShippingThreshold
@@ -75,6 +76,7 @@ export const calculateCartSummary = (products, couponCode = "") => {
 
   return {
     subtotal,
+    couponCode: appliedCoupon?.code ?? "",
     discount: normalizedDiscount,
     shipping,
     total: Math.max(0, subtotal - normalizedDiscount + shipping),
