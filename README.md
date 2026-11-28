@@ -213,19 +213,29 @@ Después, iniciar sesión con ese usuario y acceder a `/admin`.
 3. **Pago:** se muestra el resumen final de productos, importes y datos de
    entrega. El pago es simulado: no se procesa ningún cobro real.
 4. **Confirmación (`/compra-confirmada`):** al confirmar se crea la orden en el
-   backend, que toma los precios de la base de datos y descuenta el stock en
-   una transacción. La pantalla muestra el número y el detalle de la orden.
+   backend con el cupón aplicado. El backend toma los precios de la base de
+   datos, vuelve a validar el cupón, recalcula descuento, envío y total, y
+   descuenta el stock en una transacción. La pantalla muestra el número de la
+   orden, y en "Mis órdenes" se ve el detalle con el desglose de importes.
 
-Reglas del carrito:
+Reglas de cupones y envío:
 
-- Envío gratis para compras desde $200.000; por debajo, el envío cuesta $15.000.
-- Cupones disponibles para la demo:
+- Envío gratis para compras desde $200.000; por debajo, el envío cuesta
+  $15.000. El envío se calcula sobre el subtotal, antes del descuento.
+- Se puede aplicar un cupón por compra. El descuento se calcula sobre el
+  subtotal de los productos.
 
-| Cupón        | Descuento | Compra mínima |
-| ------------ | --------- | ------------- |
-| `JOTA10`     | 10 %      | —             |
-| `JOTA15`     | 15 %      | $300.000      |
-| `BIENVENIDO` | 5 %       | —             |
+| Cupón        | Descuento | Condición                  |
+| ------------ | --------- | -------------------------- |
+| `JOTA10`     | 10 %      | —                          |
+| `JOTA15`     | 15 %      | Compra de más de $300.000  |
+| `BIENVENIDO` | 5 %       | —                          |
+
+Las reglas están definidas en `backend/src/config/checkout.js`, que es la
+fuente de verdad, y replicadas en
+`client/src/features/cart/constants/cartBusinessRules.js` para mostrar el
+resumen antes de comprar. Si se cambia un cupón, hay que actualizar ambos
+archivos.
 
 ## Chatbot con n8n en Docker
 
@@ -400,7 +410,7 @@ centavos (`500.000,50`). También se acepta el formato decimal técnico
 
 | Método | Ruta                                | Acceso                   | Descripción                                                                                                                                                                                                                                                                                                                                |
 | ------ | ----------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `POST` | `/api/ordenes`                      | Usuario activo           | Crea una orden con `{ productos: [{ producto, cantidad }], envio: { nombreCompleto, telefono, direccion, altura, ciudad, codigoPostal } }`. Todos los datos de envío son obligatorios y quedan guardados en la orden. Toma los precios de la base, calcula subtotales y total y descuenta el stock en una transacción: si un producto no está disponible o no tiene stock, no se descuenta nada. |
+| `POST` | `/api/ordenes`                      | Usuario activo           | Crea una orden con `{ productos: [{ producto, cantidad }], envio: { nombreCompleto, telefono, direccion, altura, ciudad, codigoPostal }, cupon? }`. Todos los datos de envío son obligatorios y quedan guardados en la orden. Toma los precios de la base, valida el cupón opcional, calcula `subtotal`, `descuento`, `costoEnvio` y `total`, y descuenta el stock en una transacción: si un producto no está disponible, no tiene stock o el cupón no es válido, responde `400` y no se descuenta nada. Los montos que envíe el cliente se ignoran. |
 | `GET`  | `/api/ordenes`                      | Admin                    | Lista todas las órdenes, de la más nueva a la más vieja, con comprador y productos populados. Acepta `page`, `limit` y los filtros opcionales y combinables `estado` (`pendiente`, `aceptada` o `rechazada`), `desde` y `hasta` (`AAAA-MM-DD`, en la hora de Argentina; `hasta` incluye el día completo) y `q`, que busca por número de orden exacto o por nombre o email del comprador. |
 | `GET`  | `/api/ordenes/usuario/:compradorId` | Dueño de las órdenes o admin | Lista las órdenes de un usuario con la misma paginación, de la más nueva a la más vieja y sin filtros. Cada usuario ve solo las suyas; un admin puede ver las de cualquiera.                                                                                                                                                           |
 
@@ -502,10 +512,11 @@ El backend sigue una separación por responsabilidades:
 - **Middlewares** centraliza autenticación, autorización por rol y por dueño
   del recurso, validación, rate limiting, registro de peticiones y manejo de
   errores.
-- **Config** contiene la configuración de CORS.
+- **Config** contiene la configuración de CORS y las reglas de cupones y
+  envío.
 - **Seeders** carga los productos iniciales en la base de datos.
 - **Utils** reúne funciones compartidas, como el escape de expresiones
-  regulares para las búsquedas.
+  regulares para las búsquedas y el cálculo de los importes de una orden.
 
 MongoDB Atlas almacena usuarios, productos, órdenes de compra y consultas de
 contacto. El chatbot se integra mediante n8n; la persistencia de sus mensajes
@@ -577,6 +588,12 @@ Las rutas principales son:
   stock se hacen en una misma transacción de MongoDB, para que no queden
   órdenes sin stock descontado ni stock descontado sin orden. Los precios se
   toman siempre de la base de datos y no del cliente.
+- **El backend calcula los importes:** el cliente calcula el resumen del
+  carrito para mostrarlo, pero al crear la orden solo envía los productos y el
+  código del cupón. El backend valida el cupón y calcula descuento, envío y
+  total, por lo que un cliente modificado no puede alterar lo que se cobra.
+  Por ahora los cupones son constantes en el código; un modelo en MongoDB con
+  vencimiento y límite de usos queda para una próxima entrega.
 - **Más vendidos calculados con agregaciones:** los destacados del Home y la
   leyenda "Lo más elegido" se calculan a partir de las unidades vendidas en
   las órdenes aceptadas, en lugar de marcarse a mano.
