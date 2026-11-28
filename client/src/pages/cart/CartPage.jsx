@@ -171,6 +171,7 @@ export default function CartPage() {
       const order = await orderService.createOrder(
         products,
         toShippingData(address),
+        summary.couponCode,
       )
       clearCart()
       void navigate("/compra-confirmada", {

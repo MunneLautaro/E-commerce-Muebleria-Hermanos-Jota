@@ -5,10 +5,14 @@ export const toOrderItems = (products) =>
   products.map(({ _id, quantity }) => ({ producto: _id, cantidad: quantity }))
 
 export const orderService = {
-  async createOrder(products, envio) {
+  async createOrder(products, envio, cupon) {
     return fetchApi("/ordenes", {
       method: "POST",
-      body: JSON.stringify({ productos: toOrderItems(products), envio }),
+      body: JSON.stringify({
+        productos: toOrderItems(products),
+        envio,
+        ...(cupon ? { cupon } : {}),
+      }),
     })
   },
 
