@@ -7,6 +7,7 @@ import {
 } from "../models/purchaseOrder.model.js"
 
 export const MAX_ORDER_ITEMS = 50
+export const MAX_COUPON_LENGTH = 32
 
 const orderItemSchema = yup.object({
   producto: yup
@@ -84,4 +85,14 @@ export const createPurchaseOrderSchema = yup.object({
       `La compra no puede tener más de ${MAX_ORDER_ITEMS} productos`,
     )
     .required("La compra debe contener al menos un producto"),
+  cupon: yup
+    .string()
+    .typeError("El cupón debe ser un texto")
+    .trim()
+    .uppercase()
+    .max(
+      MAX_COUPON_LENGTH,
+      `El cupón no puede superar los ${MAX_COUPON_LENGTH} caracteres`,
+    )
+    .notRequired(),
 })
