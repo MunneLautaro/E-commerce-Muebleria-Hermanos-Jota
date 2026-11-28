@@ -712,13 +712,119 @@
                       "        pm.expect(order.estado).to.eql('aceptada');",
                       "        pm.expect(order.comprador).to.eql(pm.collectionVariables.get('userId'));",
                       "    });",
-                      "    pm.test('El total coincide con la suma de los subtotales', function () {",
+                      "    pm.test('El subtotal suma los productos y el total incluye descuento y envío', function () {",
                       "        const sum = order.productos.reduce((acc, p) => acc + p.subtotal, 0);",
-                      "        pm.expect(order.total).to.eql(sum);",
+                      "        pm.expect(order.subtotal).to.eql(sum);",
+                      "        pm.expect(order.descuento).to.eql(0);",
+                      "        pm.expect(order.costoEnvio).to.eql(sum >= 200000 ? 0 : 15000);",
+                      "        pm.expect(order.total).to.eql(order.subtotal - order.descuento + order.costoEnvio);",
                       "        pm.expect(order.productos[0].cantidad).to.eql(quantity);",
                       "    });",
                       "    pm.collectionVariables.set('purchaseOrderId', order._id);",
                       "}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Create purchase order with coupon",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"envio\": {\n    \"nombreCompleto\": \"Ana Pérez\",\n    \"telefono\": \"11 5555-1234\",\n    \"direccion\": \"Av. Corrientes\",\n    \"altura\": \"1234\",\n    \"ciudad\": \"Buenos Aires\",\n    \"codigoPostal\": \"1043\"\n  },\n  \"productos\": [\n    {\n      \"producto\": \"{{productId}}\",\n      \"cantidad\": {{orderQuantity}}\n    }\n  ],\n  \"cupon\": \"jota10\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/ordenes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ordenes"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Orden creada', function () {",
+                      "    pm.response.to.have.status(201);",
+                      "});",
+                      "if (pm.response.code === 201) {",
+                      "    const order = pm.response.json();",
+                      "    pm.test('Aplica JOTA10 sobre el subtotal', function () {",
+                      "        pm.expect(order.cupon).to.eql('JOTA10');",
+                      "        pm.expect(order.descuento).to.eql(Math.round(order.subtotal * 0.1));",
+                      "        pm.expect(order.total).to.eql(order.subtotal - order.descuento + order.costoEnvio);",
+                      "    });",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Create purchase order with invalid coupon (400)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"envio\": {\n    \"nombreCompleto\": \"Ana Pérez\",\n    \"telefono\": \"11 5555-1234\",\n    \"direccion\": \"Av. Corrientes\",\n    \"altura\": \"1234\",\n    \"ciudad\": \"Buenos Aires\",\n    \"codigoPostal\": \"1043\"\n  },\n  \"productos\": [\n    {\n      \"producto\": \"{{productId}}\",\n      \"cantidad\": 1\n    }\n  ],\n  \"cupon\": \"NOEXISTE\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/ordenes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "ordenes"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Rechaza el cupón sin crear la orden', function () {",
+                      "    pm.response.to.have.status(400);",
+                      "    pm.expect(pm.response.json().error).to.eql('El cupón ingresado no es válido');",
+                      "});"
                     ]
                   }
                 }
