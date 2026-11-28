@@ -1,5 +1,8 @@
 export const myOrdersStyles = {
   section: "mx-auto max-w-4xl",
+  backLink:
+    "mb-6 inline-flex items-center gap-2 text-xs font-medium uppercase tracking-cta text-ink-soft transition-colors hover:text-siena",
+  backIcon: "h-4 w-4",
   eyebrow: "text-xs font-medium uppercase tracking-title text-salvia",
   title: "mt-2 font-display text-3xl text-siena md:text-4xl",
   intro: "mt-3 max-w-2xl text-sm leading-7 text-ink-soft",

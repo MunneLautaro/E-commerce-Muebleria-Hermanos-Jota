@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react"
-import { ShoppingBag } from "lucide-react"
+import { ArrowLeft, ShoppingBag } from "lucide-react"
 import { Link, Navigate } from "react-router-dom"
 import { PageMeta } from "../../components/PageMeta/PageMeta"
 import { Pagination } from "../../components/Pagination/Pagination"
@@ -120,6 +120,10 @@ export default function MyOrdersPage() {
   return (
     <section className={s.section} aria-labelledby="my-orders-title">
       <PageMeta {...myOrdersMeta} />
+      <Link to="/perfil" className={s.backLink}>
+        <ArrowLeft className={s.backIcon} aria-hidden="true" />
+        Volver a mi perfil
+      </Link>
       <p className={s.eyebrow}>Tu cuenta</p>
       <h1 id="my-orders-title" className={s.title}>
         Mis órdenes

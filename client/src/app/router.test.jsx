@@ -114,6 +114,29 @@ describe("AppRouter", () => {
     ).toHaveAttribute("aria-current", "page")
   })
 
+  test("manda al login a quien entra a /perfil sin sesión", async () => {
+    renderRoute("/perfil")
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Ingresá a tu cuenta" }),
+    ).toBeInTheDocument()
+    expect(screen.getByTestId("pathname")).toHaveTextContent("/login")
+  })
+
+  test("muestra el perfil en /perfil con sesión iniciada", async () => {
+    renderRoute("/perfil", undefined, {
+      user: { id: "usuario-1", email: "ana@example.com", role: "user" },
+      isAuthenticated: true,
+    })
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Mi perfil" }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole("link", { name: "Ver mis órdenes" }),
+    ).toHaveAttribute("href", "/mis-ordenes")
+  })
+
   test("manda al login a quien entra a /mis-ordenes sin sesión", async () => {
     renderRoute("/mis-ordenes")
 

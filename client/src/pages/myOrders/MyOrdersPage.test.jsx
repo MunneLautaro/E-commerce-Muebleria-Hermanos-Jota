@@ -81,6 +81,9 @@ describe("MyOrdersPage", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: "Mis órdenes" }),
     ).toBeInTheDocument()
+    expect(
+      screen.getByRole("link", { name: "Volver a mi perfil" }),
+    ).toHaveAttribute("href", "/perfil")
   })
 
   test("abre el detalle con el precio unitario calculado desde el subtotal", async () => {
