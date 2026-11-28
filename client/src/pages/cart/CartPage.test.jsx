@@ -279,12 +279,12 @@ describe("CartPage", () => {
     await user.click(screen.getByRole("button", { name: "Aplicar" }))
 
     expect(
-      await screen.findByText(/Cupón demostrativo JOTA10 aplicado localmente/),
+      await screen.findByText(/Cupón JOTA10 aplicado\. Ahorrás/),
     ).toBeInTheDocument()
     expect(summaryValue("Descuentos")).toHaveTextContent("30.000")
     expect(summaryValue("Total final")).toHaveTextContent("270.000")
     expect(successToast).toHaveBeenCalledWith(
-      expect.stringContaining("Cupón demostrativo JOTA10"),
+      expect.stringContaining("Cupón JOTA10 aplicado"),
     )
 
     await user.click(screen.getByRole("button", { name: "Quitar cupón JOTA10" }))
@@ -589,7 +589,7 @@ describe("CartPage", () => {
       expect(storedCart()).toEqual([{ id: "mesa-1", quantity: 2 }])
     })
 
-    test("el modal muestra el total sin envío ni descuentos", async () => {
+    test("el modal muestra el total final con envío", async () => {
       storeCart([{ id: "mesa-1", quantity: 1 }])
       respondWithProducts()
       const { user } = renderCart()
@@ -601,11 +601,44 @@ describe("CartPage", () => {
 
       const modal = within(screen.getByRole("dialog", { name: "Confirmar compra" }))
       expect(
-        modal.getByText("Estás a punto de confirmar un pago por $ 150.000."),
+        modal.getByText("Estás a punto de confirmar un pago por $ 165.000."),
       ).toBeInTheDocument()
       expect(
-        modal.getByText(/El total no incluye envío ni descuentos/),
+        modal.getByText("El total incluye el envío y los descuentos aplicados."),
       ).toBeInTheDocument()
+    })
+
+    test("envía el cupón aplicado al crear la orden y el modal muestra el total con descuento", async () => {
+      storeCart([{ id: "mesa-1", quantity: 2 }])
+      respondWithProducts()
+      const orderRequests = respondWithOrder(() =>
+        HttpResponse.json({ _id: "orden-1", total: 270000 }, { status: 201 }),
+      )
+      const { user } = renderCart()
+
+      await screen.findByRole("heading", { name: "Resumen de compra" })
+      await user.type(screen.getByLabelText("Código promocional"), "jota10")
+      await user.click(screen.getByRole("button", { name: "Aplicar" }))
+      await goToPayment(user)
+      await user.click(screen.getByRole("button", { name: "Comprar" }))
+
+      const modal = within(screen.getByRole("dialog", { name: "Confirmar compra" }))
+      expect(
+        modal.getByText("Estás a punto de confirmar un pago por $ 270.000."),
+      ).toBeInTheDocument()
+
+      await user.click(modal.getByRole("button", { name: "Confirmar" }))
+
+      await waitFor(() =>
+        expect(screen.getByTestId("location")).toHaveTextContent("/compra-confirmada"),
+      )
+      expect(orderRequests).toEqual([
+        {
+          productos: [{ producto: "mesa-1", cantidad: 2 }],
+          envio: address,
+          cupon: "JOTA10",
+        },
+      ])
     })
 
     test("manda a iniciar sesión si la sesión expiró al confirmar", async () => {

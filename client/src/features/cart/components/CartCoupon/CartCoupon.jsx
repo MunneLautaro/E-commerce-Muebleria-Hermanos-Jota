@@ -41,7 +41,7 @@ export const CartCoupon = ({ appliedCoupon, subtotal, onApply, onRemove }) => {
           <output className={inactiveReason ? s.error : s.success}>
             {inactiveReason
               ? `El cupón ${appliedCoupon} no se aplica: ${inactiveReason}`
-              : message || `Cupón ${appliedCoupon} aplicado localmente.`}
+              : message || `Cupón ${appliedCoupon} aplicado.`}
           </output>
           <button type="button" className={s.remove} onClick={removeCoupon}>
             <X className={s.removeIcon} aria-hidden="true" />
@@ -79,7 +79,7 @@ export const CartCoupon = ({ appliedCoupon, subtotal, onApply, onRemove }) => {
         <output className={s.success}>{message}</output>
       )}
 
-      <ul className={s.codes} aria-label="Cupones demostrativos">
+      <ul className={s.codes} aria-label="Cupones disponibles">
         {availableCoupons.map((coupon) => (
           <li key={coupon.code}>
             <strong>{coupon.code}</strong>: {describeCoupon(coupon)}

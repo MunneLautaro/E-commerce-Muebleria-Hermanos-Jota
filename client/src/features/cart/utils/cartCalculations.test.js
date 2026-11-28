@@ -66,6 +66,16 @@ describe("cartCalculations", () => {
     expect(summary.total).toBe(110000)
   })
 
+  test("expone el código del cupón solo cuando se aplica", () => {
+    expect(
+      calculateCartSummary([{ precio: 400000, quantity: 1 }], "JOTA15").couponCode,
+    ).toBe("JOTA15")
+    expect(
+      calculateCartSummary([{ precio: 100000, quantity: 1 }], "JOTA15").couponCode,
+    ).toBe("")
+    expect(calculateCartSummary([{ precio: 100000, quantity: 1 }]).couponCode).toBe("")
+  })
+
   test("informa los códigos inválidos", () => {
     expect(validateCartCoupon("NOEXISTE", 100000)).toMatchObject({
       coupon: null,

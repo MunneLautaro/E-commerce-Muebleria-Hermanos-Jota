@@ -18,8 +18,7 @@ export const ConfirmPurchaseModal = ({ total, submitting, onCancel, onConfirm })
         Estás a punto de confirmar un pago por {formatCartCurrency.format(total)}.
       </p>
       <p className={s.note}>
-        El total no incluye envío ni descuentos: esos montos son demostrativos
-        y todavía no se cobran.
+        El total incluye el envío y los descuentos aplicados.
       </p>
       <div className={s.actions}>
         <button

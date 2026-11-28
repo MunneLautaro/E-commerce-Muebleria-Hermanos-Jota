@@ -72,6 +72,25 @@ const purchaseOrderSchema = new mongoose.Schema(
         message: "La compra debe contener al menos un producto",
       },
     },
+    subtotal: {
+      type: Number,
+      min: 0,
+    },
+    descuento: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    costoEnvio: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    cupon: {
+      type: String,
+      trim: true,
+      uppercase: true,
+    },
     total: {
       type: Number,
       required: true,

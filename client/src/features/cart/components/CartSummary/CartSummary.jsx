@@ -73,8 +73,7 @@ export const CartSummary = ({
     />
 
     <p className={s.disclosure}>
-      Los descuentos y el envío son demostrativos y se calculan solo en este
-      frontend; no se validan ni confirman desde un servidor.
+      El cupón y el envío se validan nuevamente al confirmar la compra.
     </p>
     <Link to="/productos" className={s.continueLink}>
       Seguir comprando

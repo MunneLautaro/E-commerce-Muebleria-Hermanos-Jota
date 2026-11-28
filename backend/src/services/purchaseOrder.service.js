@@ -3,6 +3,7 @@ import PurchaseOrder from "../models/purchaseOrder.model.js"
 import Product from "../models/product.model.js"
 import User from "../models/user.model.js"
 import { escapeRegex } from "../utils/escapeRegex.js"
+import { calculateOrderTotals, findCoupon } from "../utils/orderTotals.js"
 
 const badRequest = (message) => {
   const error = new Error(message)
@@ -49,7 +50,21 @@ const reserveProduct = async ({ producto, cantidad }, session) => {
   }
 }
 
-export const createPurchaseOrderService = async (compradorId, productos, envio) => {
+const resolveCoupon = (codigoCupon, subtotal) => {
+  if (!codigoCupon) return null
+
+  const { coupon, error } = findCoupon(codigoCupon, subtotal)
+  if (error) throw badRequest(error)
+
+  return coupon
+}
+
+export const createPurchaseOrderService = async (
+  compradorId,
+  productos,
+  envio,
+  codigoCupon,
+) => {
   const session = await mongoose.startSession()
 
   try {
@@ -62,10 +77,19 @@ export const createPurchaseOrderService = async (compradorId, productos, envio) 
         items.push(await reserveProduct(item, session))
       }
 
-      const total = items.reduce((sum, item) => sum + item.subtotal, 0)
+      const subtotal = items.reduce((sum, item) => sum + item.subtotal, 0)
+      const coupon = resolveCoupon(codigoCupon, subtotal)
 
       const [created] = await PurchaseOrder.create(
-        [{ productos: items, total, comprador: compradorId, envio }],
+        [
+          {
+            productos: items,
+            ...calculateOrderTotals(subtotal, coupon),
+            cupon: coupon?.codigo,
+            comprador: compradorId,
+            envio,
+          },
+        ],
         { session },
       )
 

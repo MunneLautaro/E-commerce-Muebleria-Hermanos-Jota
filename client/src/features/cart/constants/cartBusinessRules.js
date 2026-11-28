@@ -22,6 +22,6 @@ export const CART_COUPONS = Object.freeze({
     code: "BIENVENIDO",
     discountRate: 0.05,
     minimumSubtotal: 0,
-    label: "5% de descuento demostrativo para primera compra",
+    label: "5% de descuento para tu primera compra",
   }),
 })
