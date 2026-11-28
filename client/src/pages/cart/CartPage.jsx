@@ -345,7 +345,7 @@ export default function CartPage() {
 
       {showPurchaseModal && (
         <ConfirmPurchaseModal
-          total={summary.subtotal}
+          total={summary.total}
           submitting={submittingOrder}
           onCancel={() => setShowPurchaseModal(false)}
           onConfirm={handleConfirmPurchase}
