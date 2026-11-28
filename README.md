@@ -24,8 +24,9 @@ sección de contacto.
   descuento, costo de envío y recomendaciones.
 - **Checkout en pasos:** carrito → datos de envío → resumen y pago →
   confirmación. La orden se crea en el backend y descuenta el stock.
-- **Mis órdenes:** cada usuario ve su historial de compras con el detalle de
-  cada orden.
+- **Mi perfil y mis órdenes:** desde el usuario del header se entra al perfil,
+  con los datos de la cuenta y el acceso al historial de compras con el detalle
+  de cada orden.
 - **Autenticación:** registro e inicio de sesión con email y contraseña o con
   Google. Al iniciar sesión se vuelve a la página de origen.
 - **Panel de administración:** alta, edición y desactivación de productos,
@@ -552,7 +553,8 @@ Las rutas principales son:
 - `/productos/:id` — Detalle de producto.
 - `/carrito` — Carrito y checkout.
 - `/compra-confirmada` — Confirmación de la compra.
-- `/mis-ordenes` — Historial de órdenes del usuario. Requiere sesión.
+- `/perfil` — Datos de la cuenta y acceso a "Mis órdenes". Requiere sesión.
+- `/mis-ordenes` — Historial de órdenes del usuario (se entra desde el perfil). Requiere sesión.
 - `/login` y `/register` — Inicio de sesión y registro.
 - `/contacto` — Formulario de contacto.
 - `/admin` — Redirige a `/admin/productos`.

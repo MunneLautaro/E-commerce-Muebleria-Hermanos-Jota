@@ -15,6 +15,7 @@ const CreateProductPage = lazy(() => import("../pages/admin/CreateProductPage"))
 const NotFoundPage = lazy(() => import("../pages/notFound/NotFoundPage"))
 const PurchaseConfirmationPage = lazy(() => import("../pages/purchaseConfirmation/PurchaseConfirmationPage"))
 const MyOrdersPage = lazy(() => import("../pages/myOrders/MyOrdersPage"))
+const ProfilePage = lazy(() => import("../pages/profile/ProfilePage"))
 
 export const AppRouter = () => {
   return (
@@ -41,6 +42,7 @@ export const AppRouter = () => {
           element={<CreateProductPage />}
         />
         <Route path="/compra-confirmada" element={<PurchaseConfirmationPage />} />
+        <Route path="/perfil" element={<ProfilePage />} />
         <Route path="/mis-ordenes" element={<MyOrdersPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

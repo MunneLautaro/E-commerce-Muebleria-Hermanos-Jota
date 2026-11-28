@@ -61,12 +61,6 @@ export const Header = () => {
               </NavLink>
             ))}
 
-            {isAuthenticated && (
-              <NavLink to="/mis-ordenes" className={desktopLinkClass}>
-                Mis órdenes
-              </NavLink>
-            )}
-
             {user?.role === "admin" && (
               <NavLink
                 to="/admin"
@@ -96,13 +90,18 @@ export const Header = () => {
           <div className={s.actions}>
             {isAuthenticated ? (
               <>
-                <span className={s.userBadge} title={user?.email}>
+                <NavLink
+                  to="/perfil"
+                  className={s.userBadge}
+                  title="Ver mi perfil"
+                  aria-label={`Mi perfil (${user?.email})`}
+                >
                   <UserRound
                     className={s.userIcon}
                     aria-hidden="true"
                   />
                   <span className="truncate">{user?.email}</span>
-                </span>
+                </NavLink>
                 <button
                   type="button"
                   onClick={logout}
@@ -154,16 +153,6 @@ export const Header = () => {
                 </NavLink>
               ))}
 
-              {isAuthenticated && (
-                <NavLink
-                  to="/mis-ordenes"
-                  className={mobileLinkClass}
-                  onClick={closeMenu}
-                >
-                  Mis órdenes
-                </NavLink>
-              )}
-
               {user?.role === "admin" && (
                 <NavLink
                   to="/admin"
@@ -191,13 +180,18 @@ export const Header = () => {
               <div className={s.mobileActions}>
                 {isAuthenticated ? (
                   <>
-                    <div className={s.mobileUserInfo}>
+                    <NavLink
+                      to="/perfil"
+                      className={s.mobileUserInfo}
+                      aria-label={`Mi perfil (${user?.email})`}
+                      onClick={closeMenu}
+                    >
                       <UserRound
                         className={s.userIcon}
                         aria-hidden="true"
                       />
                       <span className="truncate">{user?.email}</span>
-                    </div>
+                    </NavLink>
                     <button
                       type="button"
                       onClick={() => {

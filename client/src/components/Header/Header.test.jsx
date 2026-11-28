@@ -16,32 +16,44 @@ const openMobileMenu = async (user) => {
   return screen.getByRole("navigation", { name: "Principal móvil" })
 }
 
-describe("Header", () => {
-  test("muestra Mis órdenes en el menú de escritorio y en el móvil con sesión iniciada", async () => {
-    const { user } = renderHeader({
-      user: { id: "usuario-1", email: "ana@example.com", role: "user" },
-      isAuthenticated: true,
-    })
+const sesion = {
+  user: { id: "usuario-1", email: "ana@example.com", role: "user" },
+  isAuthenticated: true,
+}
 
-    const desktop = screen.getByRole("navigation", { name: "Principal" })
+describe("Header", () => {
+  test("con sesión iniciada el usuario es un link al perfil en escritorio y en móvil", async () => {
+    const { user } = renderHeader(sesion)
+
     expect(
-      within(desktop).getByRole("link", { name: "Mis órdenes" }),
-    ).toHaveAttribute("href", "/mis-ordenes")
+      screen.getByRole("link", { name: "Mi perfil (ana@example.com)" }),
+    ).toHaveAttribute("href", "/perfil")
 
     const mobile = await openMobileMenu(user)
     expect(
-      within(mobile).getByRole("link", { name: "Mis órdenes" }),
-    ).toHaveAttribute("href", "/mis-ordenes")
+      within(mobile).getByRole("link", { name: "Mi perfil (ana@example.com)" }),
+    ).toHaveAttribute("href", "/perfil")
   })
 
-  test("no muestra Mis órdenes sin sesión", async () => {
-    const { user } = renderHeader()
+  test("Mis órdenes ya no aparece en la navegación", async () => {
+    const { user } = renderHeader(sesion)
 
     expect(screen.queryByRole("link", { name: "Mis órdenes" })).not.toBeInTheDocument()
 
     const mobile = await openMobileMenu(user)
     expect(
       within(mobile).queryByRole("link", { name: "Mis órdenes" }),
+    ).not.toBeInTheDocument()
+  })
+
+  test("sin sesión no muestra el link al perfil", async () => {
+    const { user } = renderHeader()
+
+    expect(screen.queryByRole("link", { name: /Mi perfil/ })).not.toBeInTheDocument()
+
+    const mobile = await openMobileMenu(user)
+    expect(
+      within(mobile).queryByRole("link", { name: /Mi perfil/ }),
     ).not.toBeInTheDocument()
   })
 })
