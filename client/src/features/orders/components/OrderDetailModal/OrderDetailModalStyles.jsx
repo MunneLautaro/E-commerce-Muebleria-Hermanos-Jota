@@ -20,6 +20,9 @@ export const orderDetailModalStyles = {
   itemSubtotal: "font-semibold text-ink",
   facts: "mt-3 grid gap-1 text-sm text-ink-soft",
   factLabel: "font-semibold text-ink",
+  summary:
+    "mt-3 grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 text-sm text-ink-soft [&>dd]:text-right [&>dd]:text-ink",
+  discount: "font-semibold text-salvia",
   total: "mt-5 flex items-center justify-between border-t border-linea pt-4",
   totalLabel: "text-sm font-semibold uppercase tracking-cta text-ink-soft",
   totalValue: "font-display text-2xl text-siena",
