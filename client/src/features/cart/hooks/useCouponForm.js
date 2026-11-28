@@ -24,7 +24,7 @@ export const useCouponForm = ({ subtotal, onApply, onRemove }) => {
   const onValid = ({ code }) => {
     const { coupon } = validateCartCoupon(code, subtotal)
     const discount = Math.round(subtotal * coupon.discountRate)
-    const successMessage = `Cupón demostrativo ${coupon.code} aplicado localmente. Ahorrás ${formatCartCurrency.format(discount)}.`
+    const successMessage = `Cupón ${coupon.code} aplicado. Ahorrás ${formatCartCurrency.format(discount)}.`
 
     onApply(coupon.code)
     reset()

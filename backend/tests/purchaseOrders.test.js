@@ -58,10 +58,14 @@ describe("POST /api/ordenes", () => {
         { producto: mesa._id.toString(), cantidad: 2, subtotal: 2000 },
         { producto: silla._id.toString(), cantidad: 4, subtotal: 1000 },
       ],
-      total: 3000,
+      subtotal: 3000,
+      descuento: 0,
+      costoEnvio: 15000,
+      total: 18000,
       comprador: cliente._id.toString(),
       estado: "aceptada",
     })
+    expect(res.body).not.toHaveProperty("cupon")
     expect(await stockOf(mesa)).toBe(3)
     expect(await stockOf(silla)).toBe(6)
     expect(await PurchaseOrder.countDocuments()).toBe(1)
@@ -72,6 +76,9 @@ describe("POST /api/ordenes", () => {
 
     const res = await postOrder({
       productos: [{ producto: mesa._id.toString(), cantidad: 1, subtotal: 1 }],
+      subtotal: 1,
+      descuento: 999,
+      costoEnvio: 0,
       total: 1,
       comprador: admin._id.toString(),
       estado: "rechazada",
@@ -79,9 +86,112 @@ describe("POST /api/ordenes", () => {
 
     expect(res.status).toBe(201)
     expect(res.body.productos[0].subtotal).toBe(1000)
-    expect(res.body.total).toBe(1000)
+    expect(res.body).toMatchObject({
+      subtotal: 1000,
+      descuento: 0,
+      costoEnvio: 15000,
+      total: 16000,
+    })
     expect(res.body.comprador).toBe(cliente._id.toString())
     expect(res.body.estado).toBe("aceptada")
+  })
+
+  describe("cupones y envío", () => {
+    const orderFor = (product, cantidad, extra = {}) =>
+      postOrder({
+        productos: [{ producto: product._id.toString(), cantidad }],
+        ...extra,
+      })
+
+    it("aplica el cupón normalizado y guarda el desglose", async () => {
+      const mesa = await createProduct({ precio: 100000, stock: 5 })
+
+      const res = await orderFor(mesa, 1, { cupon: " jota10 " })
+
+      expect(res.status).toBe(201)
+      expect(res.body).toMatchObject({
+        subtotal: 100000,
+        descuento: 10000,
+        costoEnvio: 15000,
+        total: 105000,
+        cupon: "JOTA10",
+      })
+      const saved = await PurchaseOrder.findById(res.body._id).lean()
+      expect(saved).toMatchObject({ cupon: "JOTA10", descuento: 10000, total: 105000 })
+    })
+
+    it("no cobra envío desde $200.000 y calcula el envío antes del descuento", async () => {
+      const mesa = await createProduct({ precio: 200000, stock: 5 })
+
+      const res = await orderFor(mesa, 1, { cupon: "BIENVENIDO" })
+
+      expect(res.status).toBe(201)
+      expect(res.body).toMatchObject({
+        subtotal: 200000,
+        descuento: 10000,
+        costoEnvio: 0,
+        total: 190000,
+      })
+    })
+
+    it("cobra envío por debajo de $200.000", async () => {
+      const mesa = await createProduct({ precio: 199999, stock: 5 })
+
+      const res = await orderFor(mesa, 1)
+
+      expect(res.body).toMatchObject({ costoEnvio: 15000, total: 214999 })
+    })
+
+    it("aplica JOTA15 cuando la compra supera los $300.000", async () => {
+      const mesa = await createProduct({ precio: 300001, stock: 5 })
+
+      const res = await orderFor(mesa, 1, { cupon: "JOTA15" })
+
+      expect(res.status).toBe(201)
+      expect(res.body).toMatchObject({ descuento: 45000, costoEnvio: 0, total: 255001 })
+    })
+
+    it("rechaza JOTA15 si la compra no supera los $300.000 sin descontar stock", async () => {
+      const mesa = await createProduct({ precio: 300000, stock: 5 })
+
+      const res = await orderFor(mesa, 1, { cupon: "JOTA15" })
+
+      expect(res.status).toBe(400)
+      expect(res.body.error).toBe("JOTA15 requiere una compra superior a $300.000")
+      expect(await stockOf(mesa)).toBe(5)
+      expect(await PurchaseOrder.countDocuments()).toBe(0)
+    })
+
+    it("rechaza un cupón inexistente sin descontar stock", async () => {
+      const mesa = await createProduct({ precio: 1000, stock: 5 })
+
+      const res = await orderFor(mesa, 2, { cupon: "TRUCHO" })
+
+      expect(res.status).toBe(400)
+      expect(res.body.error).toBe("El cupón ingresado no es válido")
+      expect(await stockOf(mesa)).toBe(5)
+      expect(await PurchaseOrder.countDocuments()).toBe(0)
+    })
+
+    it("ignora el cupón vacío", async () => {
+      const mesa = await createProduct({ precio: 1000, stock: 5 })
+
+      const res = await orderFor(mesa, 1, { cupon: "   " })
+
+      expect(res.status).toBe(201)
+      expect(res.body).toMatchObject({ descuento: 0, total: 16000 })
+      expect(res.body).not.toHaveProperty("cupon")
+    })
+
+    it("rechaza un cupón demasiado largo", async () => {
+      const mesa = await createProduct({ precio: 1000, stock: 5 })
+
+      const res = await orderFor(mesa, 1, { cupon: "X".repeat(33) })
+
+      expect(res.status).toBe(400)
+      expect(res.body.details).toContain("El cupón no puede superar los 32 caracteres")
+      expect(await stockOf(mesa)).toBe(5)
+    })
   })
 
   it("guarda los datos de envío normalizados y descarta los campos desconocidos", async () => {

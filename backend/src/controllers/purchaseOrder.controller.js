@@ -10,6 +10,7 @@ export const createPurchaseOrder = async (req, res, next) => {
       req.user.sub,
       req.body.productos,
       req.body.envio,
+      req.body.cupon,
     )
 
     return res.status(201).json(purchaseOrder)

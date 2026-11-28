@@ -109,6 +109,26 @@ export function OrderDetailModal({ order, onClose, showBuyer = false }) {
         </section>
       )}
 
+      {order.subtotal != null && (
+        <section className={s.section} aria-labelledby="order-summary-title">
+          <h3 id="order-summary-title" className={s.sectionTitle}>
+            Resumen
+          </h3>
+          <dl className={s.summary}>
+            <dt>Subtotal</dt>
+            <dd>{formatPrice(order.subtotal)}</dd>
+            {order.descuento > 0 && (
+              <>
+                <dt>Descuento{order.cupon ? ` (${order.cupon})` : ""}</dt>
+                <dd className={s.discount}>−{formatPrice(order.descuento)}</dd>
+              </>
+            )}
+            <dt>Envío</dt>
+            <dd>{order.costoEnvio ? formatPrice(order.costoEnvio) : "Gratis"}</dd>
+          </dl>
+        </section>
+      )}
+
       <p className={s.total}>
         <span className={s.totalLabel}>Total</span>
         <span className={s.totalValue}>{formatPrice(order.total)}</span>

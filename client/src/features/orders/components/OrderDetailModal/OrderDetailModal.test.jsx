@@ -58,6 +58,40 @@ describe("OrderDetailModal", () => {
     expect(within(buyer).getByText("ana@example.com")).toBeInTheDocument()
   })
 
+  test("muestra el desglose con el cupón aplicado y el envío", () => {
+    renderModal({
+      order: buildOrder({
+        subtotal: 385000,
+        descuento: 38500,
+        costoEnvio: 0,
+        cupon: "JOTA10",
+        total: 346500,
+      }),
+    })
+
+    const summary = screen.getByRole("region", { name: "Resumen" })
+    const text = normalize(summary.textContent)
+    expect(text).toContain("Subtotal$ 385.000")
+    expect(text).toContain("Descuento (JOTA10)−$ 38.500")
+    expect(text).toContain("EnvíoGratis")
+  })
+
+  test("muestra el costo de envío y oculta el descuento si no hay cupón", () => {
+    renderModal({
+      order: buildOrder({ subtotal: 100000, descuento: 0, costoEnvio: 15000, total: 115000 }),
+    })
+
+    const text = normalize(screen.getByRole("region", { name: "Resumen" }).textContent)
+    expect(text).toContain("Envío$ 15.000")
+    expect(text).not.toContain("Descuento")
+  })
+
+  test("no muestra el desglose en órdenes anteriores a los cupones", () => {
+    renderModal()
+
+    expect(screen.queryByRole("region", { name: "Resumen" })).not.toBeInTheDocument()
+  })
+
   test("se cierra con el botón de cerrar", async () => {
     const { onClose, user } = renderModal()
 
