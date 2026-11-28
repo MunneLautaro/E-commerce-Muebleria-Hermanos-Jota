@@ -57,6 +57,22 @@ describe("orderService", () => {
     expect(captured.authorization).toBe("Bearer token-de-prueba")
   })
 
+  test("incluye el cupón en el body solo cuando hay uno aplicado", async () => {
+    const bodies = []
+    server.use(
+      http.post(apiUrl("/ordenes"), async ({ request }) => {
+        bodies.push(await request.json())
+        return HttpResponse.json({ _id: "orden-1" }, { status: 201 })
+      }),
+    )
+
+    await orderService.createOrder(cartProducts, {}, "JOTA10")
+    await orderService.createOrder(cartProducts, {}, "")
+
+    expect(bodies[0].cupon).toBe("JOTA10")
+    expect(bodies[1]).not.toHaveProperty("cupon")
+  })
+
   test("pide las órdenes del usuario con la paginación y el token", async () => {
     const response = paginatedResponse([buildOrder()])
     const { handler, requests } = myOrdersHandler(response)
